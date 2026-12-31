@@ -1,0 +1,33 @@
+name: build and check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: leanprover/lean-action@v1
+        with:
+          test: false
+      - name: Forbidden constructs
+        run: |
+          ! grep -rnwE 'sorry|admit|native_decide|implemented_by|extern' XorFG XorFG.lean
+          ! grep -rnE '^\s*axiom ' XorFG XorFG.lean
+      - name: Export the final theorems
+        run: |
+          BIN="$(dirname "$(elan which lean)")"
+          lake env "$BIN/leanexport" XorFG -- \
+            XorFG.Choi.thm1_rand_ell XorFG.Choi.thm1_rand XorFG.Choi.thm1_frac \
+            XorFG.Refine.level_two XorFG.Refine.level_two_rand \
+            XorFG.Corollary.forr_lower_bound > export.ndjson
+      - name: leanchecker
+        run: '"$(dirname "$(elan which lean)")/leanchecker" --from-export export.ndjson'
+      - name: con-leche (verified mode)
+        run: '"$(dirname "$(elan which lean)")/con-leche" --verified export.ndjson'
+      - name: con-ron (verified mode)
+        run: '"$(dirname "$(elan which lean)")/con-ron" --verified export.ndjson'
