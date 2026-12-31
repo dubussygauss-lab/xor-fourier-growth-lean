@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use this formalization, please cite it as below."
+title: "XorFG: the Fourier growth conjecture for XOR fibers of protocols, formally verified in Lean 4"
+authors:
+  - family-names: Kam
+    given-names: Chon-Fai
+    orcid: "https://orcid.org/0000-0002-0012-691X"
+version: "1.0.0"
+date-released: "2026-12-31"
+license: Apache-2.0
